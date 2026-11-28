@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: ./scripts/app-restore-drill.sh linkding|audiobookshelf|forgejo [--from-pi] [--keep]
+# Usage: ./scripts/app-restore-drill.sh linkding|audiobookshelf [--from-pi] [--keep]
 # --from-pi restores from the copy on pisrv01 (and runs there, in namespace app-backup-mirror) instead of from R2.
 # Restores the newest backup into a temporary pod, checks it against the backup's manifest,
 # and starts a second copy of the app on the restored data. The live app and its volumes are not mounted or changed.
@@ -25,10 +25,7 @@ case $app in
   audiobookshelf)
     uid=1000 port=3005 data='' health=/healthcheck
     image=$(grep -m1 -oE 'ghcr.io/advplyr/audiobookshelf:[0-9.]+' apps/base/audiobookshelf/deployment.yaml) ;;
-  forgejo)
-    uid=1000 port=3000 data=/var/lib/gitea health=/api/healthz
-    image=$(grep -m1 -oE 'codeberg.org/forgejo/forgejo:[^ ]+' apps/base/forgejo/deployment.yaml) ;;
-  *) echo "usage: $0 linkding|audiobookshelf|forgejo [--from-pi] [--keep]" >&2; exit 2 ;;
+  *) echo "usage: $0 linkding|audiobookshelf [--from-pi] [--keep]" >&2; exit 2 ;;
 esac
 python=$(grep -m1 -oE 'sissbruecker/linkding:[0-9.]+' apps/staging/linkding/backup.yaml)
 restic=$(grep -m1 -oE 'restic/restic:[0-9.]+@sha256:[0-9a-f]+' "apps/staging/$app/backup.yaml")
@@ -68,7 +65,7 @@ scripts=$(k get cronjob "$cronjob" -o json |
   jq -r '.spec.jobTemplate.spec.template.spec.volumes[] | select(.name=="code") | .configMap.name')
 [ -z "$(k get pod "$pod" --ignore-not-found -o name)" ] || { echo "pod $pod already exists; delete it first" >&2; exit 1; }
 
-if [ "$app" != audiobookshelf ]; then
+if [ "$app" = linkding ]; then
   mounts="[{name: restored, mountPath: $data, subPath: snapshot}]"
   env='[]'
 else
@@ -88,15 +85,6 @@ cleanup() {
 trap cleanup EXIT
 
 secure='{allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}}'
-repocheck=''
-if [ "$app" = forgejo ]; then
-  # Git's own check of the restored repositories, in Forgejo's image (it has git)
-  repocheck="- name: repocheck
-      image: $image
-      command: [sh, -c, $(jq -Rs . scripts/check-forgejo-repos.sh), check-forgejo-repos, /restored/snapshot]
-      securityContext: $secure
-      volumeMounts: [{name: restored, mountPath: /restored, readOnly: true}]"
-fi
 k create -f - <<YAML
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -139,7 +127,6 @@ spec:
       env: [{name: PYTHONDONTWRITEBYTECODE, value: "1"}]
       securityContext: $secure
       volumeMounts: [{name: restored, mountPath: /restored, readOnly: true}, {name: code, mountPath: /code, readOnly: true}]
-    $repocheck
   containers:
     - name: app
       image: $image
@@ -156,11 +143,10 @@ YAML
 
 if ! k wait --for=condition=Ready "pod/$pod" --timeout=420s; then
   k get pod "$pod"
-  for c in restore handover verify repocheck app; do echo "--- $c"; k logs "$pod" -c "$c" --tail=30 || true; done # best effort: show why
+  for c in restore handover verify app; do echo "--- $c"; k logs "$pod" -c "$c" --tail=30 || true; done # best effort: show why
   echo "DRILL FAILED: $app" >&2
   exit 1
 fi
 k logs "$pod" -c restore --tail=3
 k logs "$pod" -c verify
-[ "$app" != forgejo ] || k logs "$pod" -c repocheck
 echo "DRILL PASSED ($from): $app started on the restored data and answers $health"

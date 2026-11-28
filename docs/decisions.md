@@ -2,6 +2,10 @@
 
 Short records of why things are the way they are. Newest first. Each entry: the decision, why, and what was rejected.
 
+## 2026-11-27 — Stay on GitHub; remove the Forgejo trial
+
+GitHub stays the main home for the repositories, and Forgejo is removed, including its data and backups. **Why:** the aim was not paying extra for GitHub Actions, which can be tackled in GitHub's settings and with the homelab's runners; a Git server of my own adds updates, backups and recovery to look after. **Kept:** the record of what was tried and tested ([forgejo.md](forgejo.md)). This ends the entry below.
+
 ## 2026-11-27 — A two-week Forgejo trial, home network only
 
 Forgejo 15 (long-term support) with SQLite runs on the cluster with a copy of one quiet private repo, `chain-explorer`; GitHub stays unchanged. **Why:** to find out whether private repos could move to self-hosted Git, with backup and restore proven first. **Not part of it:** public access, SSH, moving `homelab` (Flux rebuilds the cluster from it). A runner for automated checks comes second, only if its isolation from the production workloads on the same node is good enough. This follows the 2026-10-21 entry that put Forgejo off. Full plan and pass criteria: [forgejo.md](forgejo.md).
