@@ -175,7 +175,7 @@ patches:
         value: blockone-staging
 images:
   # Moved by scripts/release/stage.sh (app repo) after each app merge; production's pin is separate.
-  # Built from the app repo's main cd6156d: fix(ledger): refuse a build that would count movements twice under two wallet na
+  # Built from the app repo's main e5a6263: fix(engine): flag unknown LP pools everywhere; name pools only from saved per-tr
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-cd6156dd7da501e02d4505641e8970fc4ea17e15
-    digest: sha256:782d8d207e1d8170f3233368ff35580b7af2d29892bb8bd753d0dd29ec52d0e2
+    newTag: sha-e5a62632a6a885329a3e2fece07493ea4bd24cde
+    digest: sha256:4d971862d6d53a3384c47382ec7ab6167109ae55cdd8a59406e8d922ad9b327b
