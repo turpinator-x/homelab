@@ -35,7 +35,7 @@ configMapGenerator:
 #         value: 0
 images:
   # Built by turpinator-x/blockone-crypto-tax's image workflow (linux/amd64 + linux/arm64).
-  # Built from the app repo's main cd6156d: Merge pull request #210 from turpinator-x/fix/wallet-name-mismatch-guard
+  # Built from the app repo's main 65ecd44: Merge pull request #212 from turpinator-x/feat/lp-pool-records
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-cd6156dd7da501e02d4505641e8970fc4ea17e15
-    digest: sha256:782d8d207e1d8170f3233368ff35580b7af2d29892bb8bd753d0dd29ec52d0e2
+    newTag: sha-65ecd44cfa19bb8210ea88bd08dbea25379491a3
+    digest: sha256:fbe2b2cb240b10403a6b7223ef9cf11f1b0012cac6442b4ea22802014fc87ed3
