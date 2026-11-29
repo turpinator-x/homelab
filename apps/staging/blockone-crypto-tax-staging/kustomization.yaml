@@ -175,7 +175,7 @@ patches:
         value: blockone-staging
 images:
   # Moved by scripts/release/stage.sh (app repo) after each app merge; production's pin is separate.
-  # Built from the app repo's main e5a6263: fix(engine): flag unknown LP pools everywhere; name pools only from saved per-tr
+  # Built from the app repo's main 65ecd44: feat(chain-read): save LP pool explorer records during chain_build
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-e5a62632a6a885329a3e2fece07493ea4bd24cde
-    digest: sha256:4d971862d6d53a3384c47382ec7ab6167109ae55cdd8a59406e8d922ad9b327b
+    newTag: sha-65ecd44cfa19bb8210ea88bd08dbea25379491a3
+    digest: sha256:fbe2b2cb240b10403a6b7223ef9cf11f1b0012cac6442b4ea22802014fc87ed3
