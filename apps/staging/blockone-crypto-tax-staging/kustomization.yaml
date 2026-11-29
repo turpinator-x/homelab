@@ -175,7 +175,7 @@ patches:
         value: blockone-staging
 images:
   # Moved by scripts/release/stage.sh (app repo) after each app merge; production's pin is separate.
-  # Built from the app repo's main 65ecd44: feat(chain-read): save LP pool explorer records during chain_build
+  # Built from the app repo's main e375526: fix(chain): read each address once per chain, under the name Koinly uses
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-65ecd44cfa19bb8210ea88bd08dbea25379491a3
-    digest: sha256:fbe2b2cb240b10403a6b7223ef9cf11f1b0012cac6442b4ea22802014fc87ed3
+    newTag: sha-e3755264c02b31369264962c7de572936af52f57
+    digest: sha256:a69d93fc4edc2898d19cdbafc9111b5a08836cdf998bcc5069fc0b32227b9e64
