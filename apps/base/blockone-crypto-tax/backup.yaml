@@ -96,13 +96,13 @@ spec:
                     fieldRef:
                       fieldPath: metadata.labels['job-name'] # set by the Job controller; the script fails without it
               # The archive is written into a memory-backed volume, and those pages are charged to the container that
-              # wrote them: the limit is the volume's 3 Gi plus room for tar and gzip.
+              # wrote them: the limit is the volume's 6 Gi plus room for tar and gzip.
               resources:
                 requests:
                   cpu: 20m
                   memory: 1Gi
                 limits:
-                  memory: 3584Mi
+                  memory: 6656Mi
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
@@ -286,9 +286,10 @@ spec:
               # 7-day prune does not shrink it. The jobs log "work: used X of Y MiB" (WARNING from 70%). If a set
               # outgrows the volume, tar fails with "No space left on device" and the run fails loudly; raise this
               # and the archive container's limit together (limit = sizeLimit + 512Mi).
+              # 2026-11-29: raised from 3 Gi: that night's set filled 2880 of 3072 MiB (93%). This only buys time.
               emptyDir:
                 medium: Memory
-                sizeLimit: 3Gi
+                sizeLimit: 6Gi
             - name: scripts
               configMap:
                 name: blockone-backup-scripts
