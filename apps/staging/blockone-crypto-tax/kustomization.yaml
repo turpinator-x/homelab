@@ -35,7 +35,7 @@ configMapGenerator:
 #         value: 0
 images:
   # Built by turpinator-x/blockone-crypto-tax's image workflow (linux/amd64 + linux/arm64).
-  # Built from the app repo's main f9b753d: Merge pull request #218 from turpinator-x/fix/chain-read-withdrawn-ledger
+  # Built from the app repo's main 8f5c3d4: Merge pull request #223 from turpinator-x/feat/ui-dashboard-summary
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-f9b753d110f5492507bb35e3912ae0dcc0c79356
-    digest: sha256:8879a3ba608cdbb84d6d33307250219d43df8ca3868872dcad38c04876a7399f
+    newTag: sha-8f5c3d40f4181ef16f361282b5d5027fa9b717a8
+    digest: sha256:9a5aa00f891d012e4b4f332af5cd0c8c4f63288b5084baef61660165952fbad8
