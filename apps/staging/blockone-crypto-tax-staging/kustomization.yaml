@@ -175,7 +175,7 @@ patches:
         value: blockone-staging
 images:
   # Moved by scripts/release/stage.sh (app repo) after each app merge; production's pin is separate.
-  # Built from the app repo's main 8f5c3d4: feat(web): give the dashboard a summary band and clear sections; fix the Wallets
+  # Built from the app repo's main 7b37e7e: fix(yearpkg): read dollar values with thousands separators
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-8f5c3d40f4181ef16f361282b5d5027fa9b717a8
-    digest: sha256:9a5aa00f891d012e4b4f332af5cd0c8c4f63288b5084baef61660165952fbad8
+    newTag: sha-7b37e7e3711b6984470be277cad5ef561d923abe
+    digest: sha256:b963619e6af9f8f928dfa0c5a6320c054da48f8780f56260def1fe7fef9b9b71
