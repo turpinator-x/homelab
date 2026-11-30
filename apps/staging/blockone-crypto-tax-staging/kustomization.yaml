@@ -175,7 +175,7 @@ patches:
         value: blockone-staging
 images:
   # Moved by scripts/release/stage.sh (app repo) after each app merge; production's pin is separate.
-  # Built from the app repo's main 7b37e7e: fix(yearpkg): read dollar values with thousands separators
+  # Built from the app repo's main ba89aa8: feat(prices): price Flare token pools at the time of the transaction
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-7b37e7e3711b6984470be277cad5ef561d923abe
-    digest: sha256:b963619e6af9f8f928dfa0c5a6320c054da48f8780f56260def1fe7fef9b9b71
+    newTag: sha-ba89aa8b452baf327c912312281ab486a14fcb52
+    digest: sha256:59d10f9c4986947e48d9460133d39048c515f8107bc2971f289a534e7afe8c79
