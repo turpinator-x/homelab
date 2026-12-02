@@ -175,7 +175,7 @@ patches:
         value: blockone-staging
 images:
   # Moved by scripts/release/stage.sh (app repo) after each app merge; production's pin is separate.
-  # Built from the app repo's main f5cf5b7: feat(prices): read the FTSO at the time; an own fill after the time gives way
+  # Built from the app repo's main df2afb7: feat(prices): fill Koinly's $0 Reward values from the chain read's price at the 
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-f5cf5b74aa7e532b19eb8965a9429aadeae0353d
-    digest: sha256:b9a72a1379709ad6fbe345e475ac5923a745168acb60b4fa67d3f1cd815194b2
+    newTag: sha-df2afb70c1651dd42396a09d4d144dc98a39913e
+    digest: sha256:f2f50d61cb03877cf713ce942c2485a3502be4146be6e1fe261f9be7687d50c5
