@@ -175,7 +175,7 @@ patches:
         value: blockone-staging
 images:
   # Moved by scripts/release/stage.sh (app repo) after each app merge; production's pin is separate.
-  # Built from the app repo's main df2afb7: feat(prices): fill Koinly's $0 Reward values from the chain read's price at the 
+  # Built from the app repo's main 747c6bc: chore: tidy never-run tests, trim scaling test, fix status docs drift
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-df2afb70c1651dd42396a09d4d144dc98a39913e
-    digest: sha256:f2f50d61cb03877cf713ce942c2485a3502be4146be6e1fe261f9be7687d50c5
+    newTag: sha-747c6bc5d8bd6e4cb526e1ba28bc0b5d875d6104
+    digest: sha256:2c0f4e94524895248ab9374224dd92fd7db074382599e9ceb8f02766ce83a549
