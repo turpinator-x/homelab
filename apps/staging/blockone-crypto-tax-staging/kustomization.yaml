@@ -175,7 +175,7 @@ patches:
         value: blockone-staging
 images:
   # Moved by scripts/release/stage.sh (app repo) after each app merge; production's pin is separate.
-  # Built from the app repo's main 0ca1118: feat: no-Koinly wording and per-wallet, per-exchange coverage statement
+  # Built from the app repo's main 742ff22: feat(finalize): list $0 withdrawals recorded apart from the deposit they paid fo
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-0ca11185f574de3fbe0581e71d4d9bdbd608e619
-    digest: sha256:4f98ae9e3bfb0cf2c2419d8fd50f06ece1febb487936e030967a6c55ac1c067b
+    newTag: sha-742ff221c9906a1728b7719f12376d29c0a964d9
+    digest: sha256:fe5636ea70d49288cc5867ca4a5b8f2a3378895307751f3e276b853d22503496
