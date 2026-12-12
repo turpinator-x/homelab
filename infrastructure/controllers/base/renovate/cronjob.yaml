@@ -52,6 +52,7 @@ spec:
                 - turpinator-x/turpinator-x
                 - turpinator-x/domain-sites
                 - turpinator-x/defi-claim-watch
+                - turpinator-x/homelab-os-2
               envFrom:
                 - configMapRef:
                     name: renovate-configmap
