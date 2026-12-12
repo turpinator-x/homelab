@@ -175,7 +175,7 @@ patches:
         value: blockone-staging
 images:
   # Moved by scripts/release/stage.sh (app repo) after each app merge; production's pin is separate.
-  # Built from the app repo's main c2267f3: feat: keep automatic value fills out of years filed outside the app
+  # Built from the app repo's main f424fa8: feat: fill from the cached daily price when no at-time source exists
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-c2267f32e20cabfc969e7f5beead478f1738d5fc
-    digest: sha256:ac3ac95b44a0e23a74253536479edcf60face08054deefd75aec35627a1e1dfb
+    newTag: sha-f424fa8731eb055dd86135abb7ab06101513ba2b
+    digest: sha256:1f3310c14c59b0c3243a39bd1a41a6881f873ecd50d7ba426849904a383fe427
