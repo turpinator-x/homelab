@@ -2,6 +2,10 @@
 
 Short records of why things are the way they are. Newest first. Each entry: the decision, why, and what was rejected.
 
+## 2026-12-14 — BlockProof: Connect wallet and exchange API keys on for the friends beta, staging first
+
+Both are switched on in staging, and in production by a separate change. **Why:** the owner wants testers to have them. The exchange settings live in a Kustomize component (`apps/base/blockone-crypto-tax-exchange-keys`) with their own ConfigMap, so the worker alone mounts the private half of the wrap key and the release scripts' text edits of the overlay's `patches:` block keep working. Each environment has its own wrap pair, made by the owner (`scripts/blockone-exchange-wrap-key.sh`). **Rejected:** putting the settings in `blockone-settings`, which the demo reset also reads and would then need the public key.
+
 ## 2026-11-27 — Stay on GitHub; remove the Forgejo trial
 
 GitHub stays the main home for the repositories, and Forgejo is removed, including its data and backups. **Why:** the aim was not paying extra for GitHub Actions, which can be tackled in GitHub's settings and with the homelab's runners; a Git server of my own adds updates, backups and recovery to look after. **Kept:** the record of what was tried and tested ([forgejo.md](forgejo.md)). This ends the entry below.

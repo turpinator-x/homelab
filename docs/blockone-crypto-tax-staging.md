@@ -147,6 +147,8 @@ Cloudflare's dashboard paths as of November 2026 (Zero Trust at one.dash.cloudfl
 
     It refuses if the database has any taxpayer. A one-off Job applied directly, like the backups' first run.
 
+**Connect wallet and exchange API keys (2026-12-14, friends beta).** Staging sets `BLOCKONE_WEB_WALLET_CONNECT=1` and switches on Kraken, Coinbase, Gemini, OKX and BloFin keys (component `apps/base/blockone-crypto-tax-exchange-keys`). Before merging that change, make staging's wrap pair and commit both encrypted files: `scripts/blockone-exchange-wrap-key.sh staging`. The private half is mounted by the worker only. It is recoverable from Git with the SOPS age key, which is separate from the database backups. After the deploy, run the checks in the app repo: `docs/runbooks/wallet_connect_staging_checks.md` and "Security tests: staging only" in `docs/decisions/exchange-api-keys.md`. The demo reset removes connected keys, so delete the key at the exchange after each test.
+
 **Inviting a client tester later:** add the email to the `BlockOne staging testers` group *and* to `BLOCKONE_WEB_ALLOWED_EMAILS` (`sops apps/staging/blockone-crypto-tax-staging/blockone-app-secret.yaml`, then a PR; staging only). Removing one: the reverse. Rotating the service token: Refresh it in Cloudflare (same Client ID) or make a new one and change both the Secret and `~/.config/blockone/staging-smoke.env`.
 
 ## Verified, and not
