@@ -5,11 +5,12 @@
 # ServiceAccount allowed to create namespaces and Secrets, more power than a drill should hold): one pod in this
 # namespace, no ingress, nothing listening but a PostgreSQL bound to 127.0.0.1 inside the pod, with its own label
 # and NetworkPolicies (below). It fetches the newest backup with the mirror's read-only token, restores it into
-# that pod-local PostgreSQL, unpacks the case files, and compares every table's row count with production's (a
-# SELECT in a read-only session over the network) and every file's SHA-256 with production's volume (mounted
-# read-only). All its volumes are memory-backed: the decrypted data never touches a disk and is gone with the pod.
+# that pod-local PostgreSQL, and compares every table's row count with production's (a SELECT in a read-only
+# session over the network) and every case file's SHA-256 with production's volume (mounted read-only). The
+# case-files archive is never stored or unpacked: it is decrypted and read as a stream, each file hashed as it
+# passes. The volumes are memory-backed: the decrypted data never touches a disk and is gone with the pod.
 # It has to run on minisrv01 (it mounts production's node-local volume), unlike the script, which runs on pisrv01;
-# its memory requests are close to its limits so the scheduler reserves what it uses.
+# most of what it requests is the pod-local PostgreSQL's; hashing the archive needs little memory whatever its size.
 # Before enabling: give it a read-only database role instead of the owner's password (owner step, once:
 #   CREATE ROLE blockone_drill LOGIN PASSWORD '<random>'; GRANT pg_read_all_data TO blockone_drill;
 # in a SOPS Secret blockone-drill-db), and point PGUSER/PGPASSWORD below at it.
@@ -63,8 +64,13 @@ spec:
                   data="$(dirname "$dump")/$(basename "$dump" .dump | sed 's/^blockone-db-/blockone-data-/').tar.gz"
                   echo "drilling $dump"
                   rclone copyto "backup:$dump" /work/db.dump
-                  rclone copyto "backup:$data" /work/data.tar.gz
-              env:
+                  # rclone exits 0 when the source doesn't exist, so check the file
+                  test -s /work/db.dump || { echo "FAIL: the dump was not downloaded" >&2; exit 1; }
+                  printf '%s\n' "$data" > /work/data.name
+                  # for the hash step, which runs in the postgres image (it has GNU tar, but no rclone or CA bundle)
+                  cp /usr/local/bin/rclone /work/rclone
+                  cp /etc/ssl/certs/ca-certificates.crt /work/ca.crt
+              env: &r2env
                 - name: R2_ENDPOINT
                   valueFrom: {secretKeyRef: {name: blockone-backup-mirror, key: R2_ENDPOINT}}
                 - name: R2_BUCKET
@@ -122,6 +128,30 @@ spec:
                 - {name: pgdata, mountPath: /var/lib/postgresql}
                 - {name: pgrun, mountPath: /var/run/postgresql}
                 - {name: tmp, mountPath: /tmp}
+            # the case files: decrypt and read the archive as a stream, hashing each file as it passes
+            - name: hash
+              image: postgres:18.6-trixie@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
+              command: ["/bin/bash", "-c"]
+              args:
+                - |
+                  set -euo pipefail
+                  export SSL_CERT_FILE=/work/ca.crt LC_ALL=C
+                  /work/rclone cat "backup:$(cat /work/data.name)" \
+                    | tar -C /tmp -xzf - --to-command='h=$(sha256sum) && printf "%s  %s\n" "${h%% *}" "$TAR_FILENAME"' \
+                    | sort -t ' ' -k 3 > /work/files.backup
+                  test -s /work/files.backup || { echo "FAIL: the case-files archive lists no files" >&2; exit 1; }
+                  echo "hashed $(wc -l < /work/files.backup) files"
+              env: *r2env
+              resources:
+                requests: {cpu: 100m, memory: 256Mi}
+                limits: {memory: 768Mi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              volumeMounts:
+                - {name: work, mountPath: /work}
+                - {name: tmp, mountPath: /tmp}
           containers:
             - name: check
               image: postgres:18.6-trixie@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
@@ -133,13 +163,10 @@ spec:
                   PGPASSWORD="" PGOPTIONS="" psql -h 127.0.0.1 -U drill -d drill -At -F ' ' -c "$ROWS_SQL" > /tmp/rows.backup
                   for i in $(seq 1 60); do pg_isready -q -h blockone-postgres -U blockone -d blockone && break; sleep 2; done
                   psql -h blockone-postgres -U blockone -d blockone -At -F ' ' -c "$ROWS_SQL" > /tmp/rows.live
-                  mkdir /restore/files
-                  tar -C /restore/files -xzf /work/data.tar.gz
-                  (cd /restore/files && find . -type f -print0 | sort -z | xargs -0 -r sha256sum) > /tmp/files.backup
                   (cd /live && find . \( -path ./lost+found -o -path './.pre-restore-*' -o -path './.restoring-*' \) -prune \
-                    -o -type f -print0 | sort -z | xargs -0 -r sha256sum) > /tmp/files.live
-                  echo "backup: $(wc -l < /tmp/rows.backup) tables, $(wc -l < /tmp/files.backup) files"
-                  if diff /tmp/rows.backup /tmp/rows.live && diff /tmp/files.backup /tmp/files.live > /tmp/files.diff; then
+                    -o -type f -print0 | xargs -0 -r sha256sum) | LC_ALL=C sort -t ' ' -k 3 > /tmp/files.live
+                  echo "backup: $(wc -l < /tmp/rows.backup) tables, $(wc -l < /work/files.backup) files"
+                  if diff /tmp/rows.backup /tmp/rows.live && diff /work/files.backup /tmp/files.live > /tmp/files.diff; then
                     echo "DRILL PASSED: every table's row count and every case file's SHA-256 match production"
                   else
                     echo "DRILL FAILED: the restored backup differs from production (first differences):" >&2
@@ -158,15 +185,14 @@ spec:
                 - {name: PGCONNECT_TIMEOUT, value: "10"}
                 - {name: HOME, value: /tmp}
               resources:
-                requests: {cpu: 100m, memory: 2304Mi}
-                limits: {memory: 2560Mi}
+                requests: {cpu: 100m, memory: 256Mi}
+                limits: {memory: 768Mi}
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
                 capabilities: {drop: [ALL]}
               volumeMounts:
                 - {name: work, mountPath: /work, readOnly: true}
-                - {name: restore, mountPath: /restore}
                 - {name: live, mountPath: /live, readOnly: true}
                 - {name: tmp, mountPath: /tmp}
           volumes:
@@ -176,10 +202,9 @@ spec:
                 readOnly: true
             # memory-backed: the decrypted backup and the restored data never touch a disk
             - {name: work, emptyDir: {medium: Memory, sizeLimit: 512Mi}}
-            - {name: restore, emptyDir: {medium: Memory, sizeLimit: 2Gi}}
             - {name: pgdata, emptyDir: {medium: Memory, sizeLimit: 1Gi}}
             - {name: pgrun, emptyDir: {medium: Memory, sizeLimit: 16Mi}}
-            - {name: tmp, emptyDir: {medium: Memory, sizeLimit: 64Mi}}
+            - {name: tmp, emptyDir: {medium: Memory, sizeLimit: 256Mi}} # two file-hash lists and their diff
 ---
 # The drill pod reaches DNS, production's PostgreSQL and HTTPS on public addresses (R2); nothing reaches it
 apiVersion: networking.k8s.io/v1

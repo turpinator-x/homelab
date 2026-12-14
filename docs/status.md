@@ -2,7 +2,7 @@
 
 Working notes on what's running, what's next, and what's known to be broken. Updated after each change; the README holds the polished summary.
 
-_Last updated: 2026-11-29_
+_Last updated: 2026-12-14_
 
 ## Running
 
@@ -27,6 +27,7 @@ _Last updated: 2026-11-29_
 
 ## Next
 
+- **BlockOne restore drill (2026-12-14):** the drill could not run at production size; it now hashes the case-files archive as a stream. Tested with containers only. To do: run `scripts/blockone-restore-drill.sh --fresh` on the homelab, and one full restore of a real backup, before testers load real data.
 - **BlockOne backup space (2026-11-29):** the work volume goes from 3 Gi to 6 Gi after a set filled 93% of it. To check after merge: a full backup and the mirror's check. Still open: backup growth in R2 and on the mirror (both keep full copies) ([blockone-crypto-tax.md](blockone-crypto-tax.md)).
 0. **Running (since 2026-11-27):** backups for Linkding and Audiobookshelf to R2 with a copy on pisrv01, Telegram alerts and a monthly restore check; both restored from each place and started as separate copies ([backups.md](backups.md)). To check: the first scheduled runs. Not rehearsed: replacing live data.
 0. **In progress (PR, label `production-change`):** BlockOne weekly read-only storage report (`blockone-storage-report`, Sundays 03:00): per-folder sizes with no private names, growth since last week, digest to Telegram through Alertmanager (critical with a `GROWTH:` prefix past 20 percent / 500 MiB / 250 MiB per folder), failure alerts. Built because the nightly case-files archive grew 76 to 430 MiB in four steps with the cause unknown. See `docs/blockone-crypto-tax.md`, "Weekly storage report". First live run is the check after merge.
