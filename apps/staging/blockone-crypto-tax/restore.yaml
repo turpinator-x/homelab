@@ -44,6 +44,10 @@ spec:
               day=$(echo "$BACKUP" | sed -E 's/^([0-9]{4})([0-9]{2})([0-9]{2})T.*/\1\/\2\/\3/')
               rclone copyto "backup:$day/blockone-db-$BACKUP.dump" /work/blockone-db.dump -v
               rclone copyto "backup:$day/blockone-data-$BACKUP.tar.gz" /work/blockone-data.tar.gz -v
+              # rclone exits 0 when the source doesn't exist (wrong stamp or passwords), so check both files
+              for f in /work/blockone-db.dump /work/blockone-data.tar.gz; do
+                test -s "$f" || { echo "FAIL: $f was not downloaded: wrong BACKUP stamp or crypt passwords?" >&2; exit 1; }
+              done
           env:
             - name: BACKUP # the stamp in the file names, e.g. 20261112T113000Z (list them: see the docs)
               value: REPLACE_ME
