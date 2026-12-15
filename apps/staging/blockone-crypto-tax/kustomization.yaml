@@ -35,7 +35,7 @@ configMapGenerator:
 #         value: 0
 images:
   # Built by turpinator-x/blockone-crypto-tax's image workflow (linux/amd64 + linux/arm64).
-  # Built from the app repo's main 3961e76: Merge pull request #247 from turpinator-x/test/beta-tenant-isolation
+  # Built from the app repo's main 41fb2fd: Merge pull request #245 from turpinator-x/fix/beta-tester-walkthrough
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-3961e7615c161d4c63da96217cf221515dc8dbc4
-    digest: sha256:fb4a5d6f5aea9152cd90856e93686bce0a9c40d0de396842bb867e253c5fb146
+    newTag: sha-41fb2fdf56be4a242841584f7e6993008df80ef1
+    digest: sha256:b8dee26686711d0c2795599f03d8911db22cbf14fde639b9694b6c46a49e1acd
