@@ -175,7 +175,7 @@ patches:
         value: blockone-staging
 images:
   # Moved by scripts/release/stage.sh (app repo) after each app merge; production's pin is separate.
-  # Built from the app repo's main 425f18e: feat(flare): support The Forge hpFLR, its pool and LP vault
+  # Built from the app repo's main 422fb10: fix(sources): chain reader fixes for Polygon bridge logs, Songbird limits and Fo
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-425f18e4ee4b7bbb7f9b30fbf4ea7bb4960ae166
-    digest: sha256:52d08cd80ab66491697fa403e7a3267ab2c79a8a43cec5e1bd4fc280d34b0483
+    newTag: sha-422fb10f02c108216653d5551544af646d00b158
+    digest: sha256:19fac6815521bb5a60e47e77427c8f101fd8d58eee58bb080a2db116b9590784
