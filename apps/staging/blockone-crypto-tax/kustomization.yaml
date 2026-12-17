@@ -35,7 +35,7 @@ configMapGenerator:
 #         value: 0
 images:
   # Built by turpinator-x/blockone-crypto-tax's image workflow (linux/amd64 + linux/arm64).
-  # Built from the app repo's main fdda38d: fix(chain): bound memory of a huge wallet's read; fail it alone instead of OOMKi
+  # Built from the app repo's main 2d5390c: Merge pull request #263 from turpinator-x/release/exports-and-wallet-approval
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-fdda38dea32b77c2b722a183aa8ee22e30f2b84d
-    digest: sha256:bb829729b6999838d935ca8aff454a7b60b97fc44bb845b293f83b1efe9cbedb
+    newTag: sha-2d5390cc2e1d0c7be2a039704808bb99e55ea5e0
+    digest: sha256:411788e4c3c21e9ee4b18ceb278fe33d478af6fe28fab35f70f04f4aa5634e0a

@@ -1,0 +1,29 @@
+# Clients' read-only exchange API keys (app repo docs/decisions/exchange-api-keys.md). An overlay that uses this
+# component also provides, itself:
+#   - ConfigMap blockone-exchange-settings: which exchanges are on (BLOCKONE_WEB_EXCHANGE_API_ENABLED);
+#   - Secret blockone-exchange-public (API and worker) and Secret blockone-exchange-private (WORKER ONLY), made by
+#     scripts/blockone-exchange-wrap-key.sh.
+# The API refuses to start in production if it is given the private key. Never add that Secret to the API.
+# A component, not the overlay's own patches: rollback.sh edits production's `patches:` block as text.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - target: {kind: Deployment, name: blockone-api}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/envFrom/-
+        value: {configMapRef: {name: blockone-exchange-settings}}
+      - op: add
+        path: /spec/template/spec/containers/0/envFrom/-
+        value: {secretRef: {name: blockone-exchange-public}}
+  - target: {kind: Deployment, name: blockone-worker}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/envFrom/-
+        value: {configMapRef: {name: blockone-exchange-settings}}
+      - op: add
+        path: /spec/template/spec/containers/0/envFrom/-
+        value: {secretRef: {name: blockone-exchange-public}}
+      - op: add
+        path: /spec/template/spec/containers/0/envFrom/-
+        value: {secretRef: {name: blockone-exchange-private}}

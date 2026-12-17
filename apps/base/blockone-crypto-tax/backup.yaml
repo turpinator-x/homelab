@@ -96,13 +96,13 @@ spec:
                     fieldRef:
                       fieldPath: metadata.labels['job-name'] # set by the Job controller; the script fails without it
               # The archive is written into a memory-backed volume, and those pages are charged to the container that
-              # wrote them: the limit is the volume's 3 Gi plus room for tar and gzip.
+              # wrote them: the limit is the volume's 6 Gi plus room for tar and gzip.
               resources:
                 requests:
                   cpu: 20m
                   memory: 1Gi
                 limits:
-                  memory: 3584Mi
+                  memory: 6656Mi
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
@@ -286,9 +286,10 @@ spec:
               # 7-day prune does not shrink it. The jobs log "work: used X of Y MiB" (WARNING from 70%). If a set
               # outgrows the volume, tar fails with "No space left on device" and the run fails loudly; raise this
               # and the archive container's limit together (limit = sizeLimit + 512Mi).
+              # 2026-11-29: raised from 3 Gi: that night's set filled 2880 of 3072 MiB (93%). This only buys time.
               emptyDir:
                 medium: Memory
-                sizeLimit: 3Gi
+                sizeLimit: 6Gi
             - name: scripts
               configMap:
                 name: blockone-backup-scripts
@@ -361,14 +362,14 @@ spec:
                   set -euo pipefail
                   rclone copy "r2:$R2_BUCKET/blockone" /mirror/blockone --immutable --stats-one-line -v
                   # Same retention as R2 (backup-prune.sh), but only in the nightly run (bkv-* Jobs from promote.sh
-                  # skip it: a retention refusal must not block a release). The nightly run also logs the volume against its 40 Gi budget (the PVC is nominally 10 Gi: local-path does not enforce size, and the class cannot expand a bound PVC).
+                  # skip it: a retention refusal must not block a release). The nightly run also logs the volume against its 120 Gi budget (the PVC is nominally 10 Gi: local-path does not enforce size, and the class cannot expand a bound PVC).
                   case "$JOB_NAME" in
                     blockone-backup-mirror-*)
                       # A failed prune must not skip the decrypt check below: it is recorded, and the verify
                       # container fails the Job after it has printed its result.
                       /bin/sh /scripts/backup-prune.sh local: || { echo "prune: FAILED (exit $?)" >&2; echo prune > /verify/step-failed; }
                       rclone rmdirs /mirror/blockone --leave-root
-                      /bin/sh /scripts/backup-size-report.sh /mirror/blockone 42949672960 "mirror volume" || { echo "size: FAILED" >&2; echo size > /verify/step-failed; }
+                      /bin/sh /scripts/backup-size-report.sh /mirror/blockone 128849018880 "mirror volume" || { echo "size: FAILED" >&2; echo size > /verify/step-failed; }
                       ;;
                     *) echo "prune: skipped for job $JOB_NAME (only the nightly run prunes)" ;;
                   esac
