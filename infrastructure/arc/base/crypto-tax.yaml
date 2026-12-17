@@ -159,10 +159,21 @@ spec:
       priorityClassName: ci-runner
       automountServiceAccountToken: false
       enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 13          # the image's "proxy" user
+        runAsGroup: 13
+        seccompProfile: { type: RuntimeDefault }
       containers:
         - name: squid
           image: ubuntu/squid:6.6-24.04_edge@sha256:d9c34c5ab74c6dd41cf1070d9b4221aac072e67e983527ca2d41512958f77506
+          # squid itself, not the image's entrypoint script, which writes to the root filesystem
+          command: ["/usr/sbin/squid"]
           args: ["-f", "/etc/squid-conf/squid.conf", "-NYC"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
           ports:
             - { name: proxy, containerPort: 3128 }
           resources:
@@ -170,9 +181,12 @@ spec:
             limits: { cpu: 500m, memory: 256Mi }
           volumeMounts:
             - { name: conf, mountPath: /etc/squid-conf, readOnly: true }
+            - { name: tmp, mountPath: /tmp }   # the pid file and coredump_dir
       volumes:
         - name: conf
           configMap: { name: egress-proxy-conf }
+        - name: tmp
+          emptyDir: { sizeLimit: 64Mi }
 ---
 apiVersion: v1
 kind: Service
