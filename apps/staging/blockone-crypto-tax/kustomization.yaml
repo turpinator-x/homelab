@@ -35,7 +35,7 @@ configMapGenerator:
 #         value: 0
 images:
   # Built by turpinator-x/blockone-crypto-tax's image workflow (linux/amd64 + linux/arm64).
-  # Built from the app repo's main 422fb10: Merge pull request #261 from turpinator-x/release/chain-reader-fixes
+  # Built from the app repo's main 2d5390c: Merge pull request #263 from turpinator-x/release/exports-and-wallet-approval
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-422fb10f02c108216653d5551544af646d00b158
-    digest: sha256:19fac6815521bb5a60e47e77427c8f101fd8d58eee58bb080a2db116b9590784
+    newTag: sha-2d5390cc2e1d0c7be2a039704808bb99e55ea5e0
+    digest: sha256:411788e4c3c21e9ee4b18ceb278fe33d478af6fe28fab35f70f04f4aa5634e0a
