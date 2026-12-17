@@ -182,11 +182,14 @@ spec:
           volumeMounts:
             - { name: conf, mountPath: /etc/squid-conf, readOnly: true }
             - { name: tmp, mountPath: /tmp }   # the pid file and coredump_dir
+            - { name: shm, mountPath: /dev/shm }   # squid stops at start without writable shared memory
       volumes:
         - name: conf
           configMap: { name: egress-proxy-conf }
         - name: tmp
           emptyDir: { sizeLimit: 64Mi }
+        - name: shm
+          emptyDir: { medium: Memory, sizeLimit: 16Mi }
 ---
 apiVersion: v1
 kind: Service
