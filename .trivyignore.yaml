@@ -1,0 +1,25 @@
+misconfigurations:
+  - id: KSV-0046
+    paths:
+      - "clusters/staging/flux-system/gotk-components.yaml"
+    statement: "Flux applies whatever is in Git, so it needs broad permissions"
+  - id: KSV-0041
+    paths:
+      - "clusters/staging/flux-system/gotk-components.yaml"
+    statement: "Flux applies whatever is in Git, so it needs broad permissions"
+  - id: KSV-0014
+    paths:
+      - "apps/base/audiobookshelf/deployment.yaml"
+      - "apps/base/homepage/deployment.yaml"
+      - "apps/base/linkding/deployment.yaml"
+      - "apps/staging/audiobookshelf/cloudflare.yaml"
+      - "apps/staging/dashboard/cloudflare.yaml"
+      - "apps/staging/linkding/cloudflare.yaml"
+      - "infrastructure/controllers/base/renovate/cronjob.yaml"
+    statement: "Known gap: the container's filesystem isn't read-only, so something running inside could change its own files. Fix tracked in issue 308."
+    expired_at: 2027-06-30
+  - id: KSV-0118
+    paths:
+      - "apps/base/homepage/deployment.yaml"
+    statement: "Known gap: the homepage deployment uses the default security context, which allows root privileges. Fix tracked in issue 308."
+    expired_at: 2027-06-30

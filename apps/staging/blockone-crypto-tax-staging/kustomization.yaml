@@ -185,7 +185,7 @@ patches:
         value: blockone-staging
 images:
   # Moved by scripts/release/stage.sh (app repo) after each app merge; production's pin is separate.
-  # Built from the app repo's main 3961e76: test(web): tenant isolation, encoded-secret log redaction, unreviewed-draft noti
+  # Built from the app repo's main 422fb10: fix(sources): chain reader fixes for Polygon bridge logs, Songbird limits and Fo
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-3961e7615c161d4c63da96217cf221515dc8dbc4
-    digest: sha256:fb4a5d6f5aea9152cd90856e93686bce0a9c40d0de396842bb867e253c5fb146
+    newTag: sha-422fb10f02c108216653d5551544af646d00b158
+    digest: sha256:19fac6815521bb5a60e47e77427c8f101fd8d58eee58bb080a2db116b9590784
