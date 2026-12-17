@@ -28,12 +28,22 @@ resources:
   - blockone-app-secret.yaml        # Access team + this app's AUD tag, invited testers, the smoke service token
   - ghcr-pull-secret.yaml           # read:packages token to pull the private image
   - tunnel-credentials-secret.yaml  # the blockone-staging tunnel's credentials
+  # The exchange key wrap pair, staging's own. Owner step before merging: scripts/blockone-exchange-wrap-key.sh staging
+  # (until both files exist this overlay doesn't build, on purpose)
+  - blockone-exchange-public-secret.yaml
+  - blockone-exchange-private-secret.yaml
+components:
+  - ../../base/blockone-crypto-tax-exchange-keys
 configMapGenerator:
   - name: blockone-settings
     behavior: merge
     literals:
       - BLOCKONE_WEB_SITE_MODE=staging # STAGING banner, a demo taxpayer per tester, demo-reset allowed
       - BLOCKONE_WEB_PRICES_ONLINE=false # synthetic files carry their own USD values; keeps API quotas for production
+      - BLOCKONE_WEB_WALLET_CONNECT=1 # "Connect wallet" on the Wallets tab (public addresses only, no signing)
+  - name: blockone-exchange-settings
+    literals:
+      - BLOCKONE_WEB_EXCHANGE_API_ENABLED=kraken,coinbase,gemini,okx,blofin
 patches:
   # Production's backups and their alerts are not part of staging (nothing here to keep). The alert rules also
   # name production's namespace, so a copy would only duplicate production's alerts.
