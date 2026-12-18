@@ -11,6 +11,10 @@ resources:
   - blockone-app-secret.yaml
   - blockone-explorer-keys-secret.yaml
   - ghcr-pull-secret.yaml
+  # The exchange key wrap pair, production's own. Owner step before merging:
+  # scripts/blockone-exchange-wrap-key.sh production (until both files exist this overlay doesn't build, on purpose)
+  - blockone-exchange-public-secret.yaml
+  - blockone-exchange-private-secret.yaml
   # Nightly backups' R2 keys and crypt passwords: uncomment once the files exist (docs/blockone-crypto-tax.md,
   # "Backups and restore"). Until then the backup pods wait in CreateContainerConfigError and the alerts fire.
   - blockone-backup-secret.yaml
@@ -21,7 +25,21 @@ resources:
   # SCHEMA DOWNGRADE ONLY (an app-only rollback across migrations; app repo scripts/release/rollback.sh):
   # listed with the scale-to-zero patch, then unlisted again.
   # - migrate-downgrade.yaml
+components:
+  - ../../base/blockone-crypto-tax-exchange-keys
 configMapGenerator:
+  # Friends beta (owner, 2026-12-14). Each APPROVED setting says its checks passed on staging. An image from before
+  # app PR #249 refuses to start with WALLET_CONNECT=1 here: never roll back past it without removing these two lines.
+  - name: blockone-settings
+    behavior: merge
+    literals:
+      - BLOCKONE_WEB_WALLET_CONNECT=1
+      - BLOCKONE_WEB_WALLET_CONNECT_PRODUCTION_APPROVED=true
+  - name: blockone-exchange-settings
+    literals:
+      # list only the exchanges whose staging checks passed
+      - BLOCKONE_WEB_EXCHANGE_API_ENABLED=kraken,coinbase,gemini,okx,blofin
+      - BLOCKONE_WEB_EXCHANGE_API_PRODUCTION_APPROVED=true
   - name: blockproof-holding
     files:
       - holding-page/nginx.conf
