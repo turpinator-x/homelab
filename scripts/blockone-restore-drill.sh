@@ -9,10 +9,11 @@
 #     drill pod may only reach DNS and HTTPS on public addresses (R2). No Service, no ingress, no tunnel;
 #  3. copy in only the mirror's read-only R2 token Secret (blockone-backup-mirror; never printed);
 #  4. one Job pod on pisrv01 (not the node holding production's volumes, so a drill can't starve production's
-#     disk or memory): fetch + decrypt the backup, restore it into a PostgreSQL that lives only in the pod, unpack
-#     the case files, and print each table's row count and every file's SHA-256. Its volumes are memory-backed
-#     (tmpfs, requests close to limits so the scheduler reserves the memory): the decrypted client data never
-#     touches a disk, and it's gone when the pod is;
+#     disk or memory): fetch + decrypt the backup's database dump and restore it into a PostgreSQL that lives only
+#     in the pod, and print each table's row count. The case-files archive is far bigger than pisrv01's memory, so
+#     it is never stored or unpacked: it is decrypted and read as a stream, and each file is hashed as it passes.
+#     The volumes are memory-backed (tmpfs): the decrypted client data never touches a disk, and it's gone when
+#     the pod is;
 #  5. compare those with production's own, read-only (a SELECT in a read-only session on its PostgreSQL, sha256
 #     of its case files);
 #  6. delete the namespace, whatever happened (trap), and check it's gone; a namespace left behind fails the run.
@@ -68,8 +69,10 @@ if [ "$fresh" = 1 ]; then
 fi
 
 ns="blockone-drill-$(date -u +%Y%m%d-%H%M%S)"
+work=$(mktemp -d) # row counts and file hashes (with file names) for the comparison; removed on exit
 cleanup() {
   local rc=$? left
+  rm -rf "$work" || { echo "FAIL: delete $work by hand" >&2; rc=1; }
   echo "== deleting namespace $ns"
   kc delete namespace "$ns" --ignore-not-found --wait=true --timeout=180s > /dev/null \
     || echo "FAIL: deleting namespace $ns failed" >&2
@@ -187,8 +190,13 @@ spec:
               data="\$(dirname "\$dump")/\$(basename "\$dump" .dump | sed 's/^blockone-db-/blockone-data-/').tar.gz"
               echo "DRILL-BACKUP \$dump"
               rclone copyto "backup:\$dump" /work/db.dump
-              rclone copyto "backup:\$data" /work/data.tar.gz
-          env:
+              # rclone exits 0 when the source doesn't exist (wrong stamp or passwords), so check the file
+              test -s /work/db.dump || { echo "FAIL: the dump was not downloaded: wrong stamp or crypt passwords?" >&2; exit 1; }
+              printf '%s\n' "\$data" > /work/data.name
+              # for the hash step, which runs in the postgres image (it has GNU tar, but no rclone or CA bundle)
+              cp /usr/local/bin/rclone /work/rclone
+              cp /etc/ssl/certs/ca-certificates.crt /work/ca.crt
+          env: &r2env
             - {name: BACKUP, value: "$stamp"}
             - name: R2_ENDPOINT
               valueFrom: {secretKeyRef: {name: blockone-backup-mirror, key: R2_ENDPOINT}}
@@ -244,6 +252,28 @@ spec:
             - {name: pgdata, mountPath: /var/lib/postgresql}
             - {name: pgrun, mountPath: /var/run/postgresql}
             - {name: tmp, mountPath: /tmp}
+        # The case files: decrypt and read the archive as a stream, hashing each file as it passes. Nothing is
+        # unpacked or stored, so memory does not grow with the archive. tar runs the command for regular files only
+        - name: hash
+          image: $PG_IMAGE
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              set -euo pipefail
+              export SSL_CERT_FILE=/work/ca.crt LC_ALL=C
+              /work/rclone cat "backup:\$(cat /work/data.name)" \\
+                | tar -C /tmp -xzf - --to-command='h=\$(sha256sum) && printf "%s  %s\\n" "\${h%% *}" "\$TAR_FILENAME"' \\
+                | sort -t ' ' -k 3 > /work/files.sha256
+              test -s /work/files.sha256 || { echo "FAIL: the case-files archive lists no files" >&2; exit 1; }
+              echo "hashed \$(wc -l < /work/files.sha256) files"
+          env: *r2env
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 768Mi}
+          securityContext: *sc
+          volumeMounts:
+            - {name: work, mountPath: /work}
+            - {name: tmp, mountPath: /tmp}
       containers:
         - name: check
           image: $PG_IMAGE
@@ -254,11 +284,10 @@ spec:
               pg_restore --list /work/db.dump > /dev/null
               pg_restore -h 127.0.0.1 -U blockone -d blockone --no-owner --single-transaction --exit-on-error /work/db.dump
               psql -h 127.0.0.1 -U blockone -d blockone -At -F ' ' -c "\$ROWS_SQL" | sed 's/^/DRILL-ROWS /'
-              mkdir /restore/files
-              tar -C /restore/files -xzf /work/data.tar.gz
-              cd /restore/files
-              find . -type f -print0 | sort -z | xargs -0 -r sha256sum | sed 's/^/DRILL-FILE /'
+              echo "DRILL-FILES \$(wc -l < /work/files.sha256)"
               echo "DRILL-DONE"
+              # stay up so the workstation can read the hashes (too many for the log, which the node rotates)
+              exec sleep 1800
           env:
             - name: ROWS_SQL
               value: >-
@@ -267,35 +296,50 @@ spec:
                 where table_schema = 'public' and table_type = 'BASE TABLE' order by 1
             - {name: HOME, value: /tmp}
           resources:
-            requests: {cpu: 100m, memory: 2304Mi}
-            limits: {memory: 2560Mi}
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 512Mi}
           securityContext: *sc
           volumeMounts:
             - {name: work, mountPath: /work, readOnly: true}
-            - {name: restore, mountPath: /restore}
             - {name: tmp, mountPath: /tmp}
       volumes:
         # memory-backed: the decrypted backup and the restored data never touch a disk
         - {name: work, emptyDir: {medium: Memory, sizeLimit: 512Mi}}
-        - {name: restore, emptyDir: {medium: Memory, sizeLimit: 2Gi}}
         - {name: pgdata, emptyDir: {medium: Memory, sizeLimit: 1Gi}}
         - {name: pgrun, emptyDir: {medium: Memory, sizeLimit: 16Mi}}
         - {name: tmp, emptyDir: {medium: Memory, sizeLimit: 64Mi}}
 EOF
 
-wait_job "$ns" drill 3600 || die "the drill restore failed"
-out=$(kc -n "$ns" logs job/drill -c check)
+# The check container prints DRILL-DONE and then waits, so the Job doesn't complete: watch for the line or a failure
+waited=0
+while :; do
+  # until the check container starts, "logs" fails: that is expected, and a failed Job or the deadline ends the wait
+  if out=$(kc -n "$ns" logs job/drill -c check 2>&1) && grep -q '^DRILL-DONE$' <<< "$out"; then break; fi
+  st=$(kc -n "$ns" get job drill -o jsonpath='{range .status.conditions[?(@.status=="True")]}{.type}{" "}{end}')
+  if [[ $st == *Failed* || $st == *Complete* ]] || [ "$waited" -ge 3600 ]; then
+    for c in fetch hash check; do
+      echo "--- $c" >&2
+      kc -n "$ns" logs job/drill -c "$c" --tail=40 >&2 || echo "(no log)" >&2
+    done
+    die "the drill restore failed"
+  fi
+  sleep 10; waited=$((waited + 10))
+done
+printf '%s\n' "$out" > "$work/drill.log"
 backup=$(kc -n "$ns" logs job/drill -c fetch | sed -n 's/^DRILL-BACKUP //p')
-grep -q '^DRILL-DONE$' <<< "$out" || die "the drill didn't finish its checks"
+kc -n "$ns" exec job/drill -c check -- cat /work/files.sha256 > "$work/drill.files"
+want=$(sed -n 's/^DRILL-FILES //p' "$work/drill.log")
+got=$(wc -l < "$work/drill.files")
+[ -n "$want" ] && [ "$want" -eq "$got" ] || die "read $got of ${want:-?} file hashes from the drill pod"
 
 echo "== production, read-only"
 rows_sql="select table_name, (xpath('/row/c/text()', query_to_xml(format('select count(*) as c from %I.%I', \
 table_schema, table_name), false, true, '')))[1]::text from information_schema.tables \
 where table_schema = 'public' and table_type = 'BASE TABLE' order by 1"
 # a read-only session: the server refuses any write in it (a dedicated read-only role is proposed in the docs)
-prod_rows=$(kc -n "$PROD_NS" exec blockone-postgres-0 -c postgres -- env PGOPTIONS='-c default_transaction_read_only=on' \
-  psql -U blockone -d blockone -At -F ' ' -v ON_ERROR_STOP=1 -c "$rows_sql")
-prod_files=$(kc -n "$PROD_NS" exec deploy/blockone-worker -c worker -- python -c '
+kc -n "$PROD_NS" exec blockone-postgres-0 -c postgres -- env PGOPTIONS='-c default_transaction_read_only=on' \
+  psql -U blockone -d blockone -At -F ' ' -v ON_ERROR_STOP=1 -c "$rows_sql" > "$work/prod.rows"
+kc -n "$PROD_NS" exec deploy/blockone-worker -c worker -- python -c '
 import hashlib, os
 out = []
 for d, dirs, files in os.walk("/data"):
@@ -310,14 +354,16 @@ for d, dirs, files in os.walk("/data"):
             for chunk in iter(lambda: fh.read(1 << 20), b""):
                 h.update(chunk)
         out.append(h.hexdigest() + "  ./" + os.path.relpath(p, "/data"))
-print("\n".join(sorted(out, key=lambda l: l.split("  ", 1)[1])))')
+print("\n".join(sorted(out, key=lambda l: l.split("  ", 1)[1])))' > "$work/prod.files"
 
-python3 - "$out" "$prod_rows" "$prod_files" "$backup" <<'EOF'
-import sys
-out, prod_rows, prod_files, backup = sys.argv[1:]
+python3 - "$work" "$backup" <<'EOF'
+import pathlib, sys
+work, backup = pathlib.Path(sys.argv[1]), sys.argv[2]
+out, drill_hashes, prod_rows, prod_files = (
+    (work / n).read_text() for n in ("drill.log", "drill.files", "prod.rows", "prod.files"))
 drill_rows = dict(l.split(" ", 2)[1:] for l in out.splitlines() if l.startswith("DRILL-ROWS "))
 prod_r = dict(l.split(" ", 1) for l in prod_rows.splitlines() if l.strip())
-drill_files = {l.split("  ", 1)[1]: l.split("  ", 1)[0].split(" ", 1)[1] for l in out.splitlines() if l.startswith("DRILL-FILE ")}
+drill_files = {l.split("  ", 1)[1]: l.split("  ", 1)[0] for l in drill_hashes.splitlines() if l.strip()}
 prod_f = {l.split("  ", 1)[1]: l.split("  ", 1)[0] for l in prod_files.splitlines() if l.strip()}
 print(f"backup {backup}: {len(drill_rows)} tables, {sum(int(v) for v in drill_rows.values())} rows, {len(drill_files)} files")
 print(f"production now: {len(prod_r)} tables, {sum(int(v) for v in prod_r.values())} rows, {len(prod_f)} files")
