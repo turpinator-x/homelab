@@ -185,7 +185,7 @@ patches:
         value: blockone-staging
 images:
   # Moved by scripts/release/stage.sh (app repo) after each app merge; production's pin is separate.
-  # Built from the app repo's main dd31ae5: fix(web): mask OAuth callback query values in logs; cap taxpayers and upload byt
+  # Built from the app repo's main 7cb4279: fix(tests): the offline network guard skips tests/e2e
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-dd31ae5e233b076f2cb5eaeb183e3a572c2c8b6f
-    digest: sha256:6f8e8de02bbdc37b96db6e34b3c99da15c978f4fa257fd81c23f6d74014feb46
+    newTag: sha-7cb427970cd20cea4d10881f1eaa72580ca78bad
+    digest: sha256:c709f16b88f41859ec8a2bc68a7ad665d0829b5a27d6c21ed3dc6d8eafb4d9de
