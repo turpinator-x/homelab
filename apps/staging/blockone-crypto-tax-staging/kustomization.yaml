@@ -185,7 +185,7 @@ patches:
         value: blockone-staging
 images:
   # Moved by scripts/release/stage.sh (app repo) after each app merge; production's pin is separate.
-  # Built from the app repo's main 5b397f7: feat: QuickBooks takes locked years only; holding periods and Form 8949 dates us
+  # Built from the app repo's main dd31ae5: fix(web): mask OAuth callback query values in logs; cap taxpayers and upload byt
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-5b397f7c272016a8d64799d83bb9d004a8b4fa00
-    digest: sha256:82ce0b1c650d9d090178c38a412153a8d99bb807da82584cd7fcab4f0099dfda
+    newTag: sha-dd31ae5e233b076f2cb5eaeb183e3a572c2c8b6f
+    digest: sha256:6f8e8de02bbdc37b96db6e34b3c99da15c978f4fa257fd81c23f6d74014feb46
