@@ -35,7 +35,7 @@ configMapGenerator:
 #         value: 0
 images:
   # Built by turpinator-x/blockone-crypto-tax's image workflow (linux/amd64 + linux/arm64).
-  # Built from the app repo's main 7cb4279: Merge pull request #277 from turpinator-x/fix/netguard-skip-e2e
+  # Built from the app repo's main 249d19a: Merge pull request #254 from turpinator-x/feat/exchange-connectors-more
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-7cb427970cd20cea4d10881f1eaa72580ca78bad
-    digest: sha256:c709f16b88f41859ec8a2bc68a7ad665d0829b5a27d6c21ed3dc6d8eafb4d9de
+    newTag: sha-249d19a53315b7b17ba176cf295598be24b43143
+    digest: sha256:b7c8e548fd870e0b1fe3253f269c72f09e1fcbabaacec76974f02c35b7efbf39
