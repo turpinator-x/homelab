@@ -35,7 +35,7 @@ configMapGenerator:
 #         value: 0
 images:
   # Built by turpinator-x/blockone-crypto-tax's image workflow (linux/amd64 + linux/arm64).
-  # Built from the app repo's main 5b397f7: Merge pull request #271 from turpinator-x/fix/qbo-refuse-unlocked-and-8949-zone
+  # Built from the app repo's main 7cb4279: Merge pull request #277 from turpinator-x/fix/netguard-skip-e2e
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-5b397f7c272016a8d64799d83bb9d004a8b4fa00
-    digest: sha256:82ce0b1c650d9d090178c38a412153a8d99bb807da82584cd7fcab4f0099dfda
+    newTag: sha-7cb427970cd20cea4d10881f1eaa72580ca78bad
+    digest: sha256:c709f16b88f41859ec8a2bc68a7ad665d0829b5a27d6c21ed3dc6d8eafb4d9de
