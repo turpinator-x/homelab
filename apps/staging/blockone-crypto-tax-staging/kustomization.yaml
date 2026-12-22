@@ -185,7 +185,7 @@ patches:
         value: blockone-staging
 images:
   # Moved by scripts/release/stage.sh (app repo) after each app merge; production's pin is separate.
-  # Built from the app repo's main 249d19a: feat(exchanges): read-only API connectors for ten more exchanges (off by default
+  # Built from the app repo's main 0fd538a: test: suite hygiene (assertion-free tests, dead skips)
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-249d19a53315b7b17ba176cf295598be24b43143
-    digest: sha256:b7c8e548fd870e0b1fe3253f269c72f09e1fcbabaacec76974f02c35b7efbf39
+    newTag: sha-0fd538a778d6671fa4fc25c2d4f8aca6de2eb59d
+    digest: sha256:ddc3420ea9e28da00778a41b902c1bebccd4ea1fd10d97d2a48ebaccfa9597bd
