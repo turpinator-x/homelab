@@ -12,9 +12,6 @@ misconfigurations:
       - "apps/base/audiobookshelf/deployment.yaml"
       - "apps/base/homepage/deployment.yaml"
       - "apps/base/linkding/deployment.yaml"
-      - "apps/staging/audiobookshelf/cloudflare.yaml"
-      - "apps/staging/dashboard/cloudflare.yaml"
-      - "apps/staging/linkding/cloudflare.yaml"
       - "infrastructure/controllers/base/renovate/cronjob.yaml"
     statement: "Known gap: the container's filesystem isn't read-only, so something running inside could change its own files. Fix tracked in issue 308."
     expired_at: 2027-06-30

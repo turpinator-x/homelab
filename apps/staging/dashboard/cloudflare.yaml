@@ -24,6 +24,7 @@ spec:
             - run
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
           livenessProbe:
             httpGet:
               path: /ready
