@@ -40,7 +40,7 @@ spec:
     kind: OCIRepository
     name: gha-runner-scale-set
   values:
-    githubConfigUrl: https://github.com/turpinator-x/claims-app
+    githubConfigUrl: https://github.com/turpinator-x/cryptolighthouse.io-website
     githubConfigSecret: arc-github-app
     runnerScaleSetName: homelab-claims-app
     minRunners: 0

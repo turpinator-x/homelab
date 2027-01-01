@@ -3,7 +3,7 @@ kind: Namespace
 metadata:
   name: arc-systems
 ---
-# Runners that need no Docker (claims-app): ordinary pods.
+# Runners that need no Docker (cryptolighthouse.io-website): ordinary pods.
 apiVersion: v1
 kind: Namespace
 metadata:
