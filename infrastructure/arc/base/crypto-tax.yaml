@@ -241,7 +241,7 @@ spec:
         enableServiceLinks: false
         containers:
           - name: runner
-            image: ghcr.io/actions/actions-runner:2.338.2
+            image: ghcr.io/actions/actions-runner:2.339.1
             command: ["/home/runner/run.sh"]
             env:
               - { name: http_proxy, value: "http://egress-proxy:3128" }
