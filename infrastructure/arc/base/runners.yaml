@@ -69,7 +69,7 @@ spec:
     kind: OCIRepository
     name: gha-runner-scale-set
   values:
-    githubConfigUrl: https://github.com/turpinator-x/blockone-devops-ai-journey
+    githubConfigUrl: https://github.com/turpinator-x/devops-ai-journey
     githubConfigSecret: arc-github-app
     runnerScaleSetName: homelab-blockone-devops-ai-journey
     minRunners: 0
