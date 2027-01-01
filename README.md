@@ -151,7 +151,7 @@ Platform engineering and other:
 - `dotfiles` (private): chezmoi-managed configuration for all four machines
 - `python-docker-ai` (private, archived): the local AI PDF Q&A stack
 - `15m-workstation` (private): deploy and backup automation
-- `claims-app` (private, AI-assisted): [Crypto Lighthouse](https://cryptolighthouse.io), a live non-custodial crypto site built with Claude Code
+- `cryptolighthouse.io-website` (private, AI-assisted): [Crypto Lighthouse](https://cryptolighthouse.io), a live non-custodial crypto site built with Claude Code
 - Obsidian knowledge base (private): 380+ technical notes
 
 ## Connect
