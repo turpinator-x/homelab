@@ -27,6 +27,7 @@ _Last updated: 2027-01-01_
 
 ## Next
 
+- **Security review follow-ups (2027-01-01, AI-assisted):** the cloudflared pods for Linkding, Audiobookshelf and the dashboard now run with a read-only root filesystem, like the BlockOne ones (part of issue #308). To check after merge: all three tunnels come back Ready. The storage alert tests use documentation addresses, and `docs/blockone-crypto-tax.md` records minisrv01's disk encryption and the age key's backup. Still open: the R2 bucket lock.
 - **BlockOne restore drill (2026-12-14):** the drill could not run at production size; it now hashes the case-files archive as a stream. Tested with containers only. To do: run `scripts/blockone-restore-drill.sh --fresh` on the homelab, and one full restore of a real backup, before testers load real data.
 - **BlockOne backup space (2026-11-29):** the work volume goes from 3 Gi to 6 Gi after a set filled 93% of it. To check after merge: a full backup and the mirror's check. Still open: backup growth in R2 and on the mirror (both keep full copies) ([blockone-crypto-tax.md](blockone-crypto-tax.md)).
 0. **Running (since 2026-11-27):** backups for Linkding and Audiobookshelf to R2 with a copy on pisrv01, Telegram alerts and a monthly restore check; both restored from each place and started as separate copies ([backups.md](backups.md)). To check: the first scheduled runs. Not rehearsed: replacing live data.
