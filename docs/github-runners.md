@@ -27,6 +27,7 @@ flowchart LR
 - **Capped so CI can't starve anything else.** Every container gets default limits from a LimitRange (3 CPU, 6 GiB), and a ResourceQuota caps each namespace (4 CPU / 8 GiB for `arc-runners`, 4 CPU / 7 GiB for `arc-runners-dind`). One job per repo at a time, and one dind pod at a time across both dind repos; the other repo's job waits. minisrv01 has 16 cores and about 30 GiB visible.
 - **Job containers count against the pod.** A privileged pod sees the node's whole cgroup tree, so Docker-in-Docker's default puts job containers in `/docker`, outside the pod and unlimited. `dockerd` gets `--cgroup-parent` under its own pod's cgroup, and exits if the cgroup path isn't the expected one.
 - **Its own Flux Kustomization** (`arc`), so a runner problem can't hold up Renovate or the other infrastructure.
+- **Runner image pinned at 2.339.1** (bumped from 2.338.2 on 2027-01-01). ARC turns off the runner's self-updates, and GitHub expects each new runner release within 30 days, after which it can stop giving jobs to the old one. Keep all six pins in `infrastructure/arc/base/` on the same version and bump them by hand when needed: Renovate holds minor image updates for the weekly review.
 - **Pinned to minisrv01** (amd64). The curriculum builds amd64 containers, and the Pi is too small for CI.
 
 ## Credentials: a dedicated GitHub App
