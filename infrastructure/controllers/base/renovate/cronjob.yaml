@@ -41,8 +41,7 @@ spec:
                 - turpinator-x/homelab-dashboard
                 - turpinator-x/cryptolighthouse.io-website
                 - turpinator-x/lab
-                - turpinator-x/blockone-crypto-tax
-                - turpinator-x/blockone-site
+                - turpinator-x/blockproof
                 - turpinator-x/15m-workstation
                 - turpinator-x/dotfiles
                 - turpinator-x/devops-study-app

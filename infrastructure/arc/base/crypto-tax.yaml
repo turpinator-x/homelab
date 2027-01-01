@@ -226,7 +226,7 @@ spec:
     kind: OCIRepository
     name: gha-runner-scale-set
   values:
-    githubConfigUrl: https://github.com/turpinator-x/blockone-crypto-tax
+    githubConfigUrl: https://github.com/turpinator-x/blockproof
     githubConfigSecret: arc-github-app
     runnerScaleSetName: homelab-blockone-crypto-tax
     minRunners: 0

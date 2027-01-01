@@ -6,7 +6,7 @@ AI-assisted: the manifests, the app's Dockerfile and image workflow, and this pa
 
 ## What it is
 
-The web app for BlockOne Global Solutions' crypto tax reports (private repo `turpinator-x/blockone-crypto-tax`, `src/nftcb/web/`): a FastAPI API and a job worker that wrap the cost-basis engine, with PostgreSQL for accounts, taxpayers and jobs, and a volume for each taxpayer's case files. This deployment is for two testers. It is public on the internet only behind Cloudflare Access.
+The web app for BlockOne Global Solutions' crypto tax reports (private repo `turpinator-x/blockproof`, formerly `blockone-crypto-tax`, `src/nftcb/web/`): a FastAPI API and a job worker that wrap the cost-basis engine, with PostgreSQL for accounts, taxpayers and jobs, and a volume for each taxpayer's case files. This deployment is for two testers. It is public on the internet only behind Cloudflare Access.
 
 ```mermaid
 flowchart LR
