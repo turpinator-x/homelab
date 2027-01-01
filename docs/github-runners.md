@@ -1,6 +1,6 @@
 # Self-hosted GitHub Actions runners
 
-Status: **live** since 2026-11-10 (#28, with fixes in #29 and #30). The manifests are in `infrastructure/arc/` and `clusters/staging/arc.yaml`. `cryptolighthouse.io-website` and `blockone-devops-ai-journey` run CI on these runners (checked 2026-11-19); other private repos switch one at a time.
+Status: **live** since 2026-11-10 (#28, with fixes in #29 and #30). The manifests are in `infrastructure/arc/` and `clusters/staging/arc.yaml`. `cryptolighthouse.io-website` and `devops-ai-journey` run CI on these runners (checked 2026-11-19); other private repos switch one at a time.
 
 AI-assisted: designed and written with Claude Code; I set the requirements (no conflicts with the model platform or other projects, private repos only, no cost) and review and run each step.
 
@@ -21,7 +21,7 @@ flowchart LR
   P -->|deleted when the job ends| X[Gone]
 ```
 
-- **One scale set per repository.** A personal GitHub account can only register runners per repository (runner groups are for organizations), so each repo gets its own: `homelab-claims-app`, `homelab-blockone-devops-ai-journey`, `homelab-devops-study-app`. `homelab-claims-app` serves `cryptolighthouse.io-website`, which was named `claims-app` until 2027-01-01; the label was kept so its CI workflow needs no change.
+- **One scale set per repository.** A personal GitHub account can only register runners per repository (runner groups are for organizations), so each repo gets its own: `homelab-claims-app`, `homelab-blockone-devops-ai-journey`, `homelab-devops-study-app`. `homelab-claims-app` serves `cryptolighthouse.io-website`, which was named `claims-app` until 2027-01-01; the label was kept so its CI workflow needs no change. `homelab-blockone-devops-ai-journey` serves `devops-ai-journey`, which was named `blockone-devops-ai-journey` until 2027-01-01; the label was kept so its CI workflow needs no change.
 - **Ephemeral:** zero runners when idle, one pod per job, deleted afterwards. Nothing carries over between jobs.
 - **Two namespaces.** `arc-runners` (Pod Security baseline) for jobs that need no Docker. `arc-runners-dind` (privileged, needed for Docker-in-Docker) for the curriculum tests, which start privileged test containers, and the study app's image builds and k3d tests. Only my own private repos use it.
 - **Capped so CI can't starve anything else.** Every container gets default limits from a LimitRange (3 CPU, 6 GiB), and a ResourceQuota caps each namespace (4 CPU / 8 GiB for `arc-runners`, 4 CPU / 7 GiB for `arc-runners-dind`). One job per repo at a time, and one dind pod at a time across both dind repos; the other repo's job waits. minisrv01 has 16 cores and about 30 GiB visible.
@@ -38,7 +38,7 @@ ARC authenticates with a GitHub App, not a personal token, scoped to only these 
 3. Repository permissions: **Administration: Read and write** (registers repository runners) and **Metadata: Read-only**. Nothing else.
 4. **Only on this account**, then Create. Note the **App ID**.
 5. **Generate a private key** (downloads a `.pem`).
-6. **Install App**, Only select repositories: `cryptolighthouse.io-website`, `blockone-devops-ai-journey`, `devops-study-app`. The installation ID is the number at the end of the installation page's URL.
+6. **Install App**, Only select repositories: `cryptolighthouse.io-website`, `devops-ai-journey`, `devops-study-app`. The installation ID is the number at the end of the installation page's URL.
 7. A SOPS-encrypted Secret `arc-github-app` (keys `github_app_id`, `github_app_installation_id`, `github_app_private_key`) goes into both runner namespaces in `infrastructure/arc/staging/`, and the `.pem` is deleted from Downloads.
 
 ## Switching a repo over
