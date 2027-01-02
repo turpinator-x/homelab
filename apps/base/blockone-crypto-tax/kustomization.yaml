@@ -31,7 +31,7 @@ configMapGenerator:
       - BLOCKONE_WEB_AUTH_MODE=cloudflare
       - BLOCKONE_WEB_DATA_ROOT=/data/cases
       # Admin -> Agreements (who signed what, export, roles). Must be the Cloudflare Access sign-in email.
-      - BLOCKONE_WEB_ADMIN_EMAILS=jarrodturpin@blockoneglobal.com
+      - BLOCKONE_WEB_ADMIN_EMAILS=jarrod.turpin@gmail.com
       - NFTCB_DATA_DIR=/data/engine
       - HOME=/tmp
       # Prometheus /metrics (aggregate ops metrics, no user data) on its own pod-internal port. Never behind the tunnel:
