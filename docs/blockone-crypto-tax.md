@@ -6,7 +6,7 @@ AI-assisted: the manifests, the app's Dockerfile and image workflow, and this pa
 
 ## What it is
 
-The web app for BlockOne Global Solutions' crypto tax reports (private repo `turpinator-x/blockproof`, formerly `blockone-crypto-tax`, `src/nftcb/web/`): a FastAPI API and a job worker that wrap the cost-basis engine, with PostgreSQL for accounts, taxpayers and jobs, and a volume for each taxpayer's case files. This deployment is for two testers. It is public on the internet only behind Cloudflare Access.
+The web app for crypto tax reports (private repo `turpinator-x/blockproof`, formerly `blockone-crypto-tax`, `src/nftcb/web/`): a FastAPI API and a job worker that wrap the cost-basis engine, with PostgreSQL for accounts, taxpayers and jobs, and a volume for each taxpayer's case files. This deployment is for two testers. It is public on the internet only behind Cloudflare Access.
 
 ```mermaid
 flowchart LR
@@ -45,6 +45,7 @@ flowchart LR
 - **Read-only root filesystems everywhere**, all capabilities dropped, no service account token, `RuntimeDefault` seccomp. Writable places are the volumes and size-limited `emptyDir`s for `/tmp`.
 - **Database password once.** PostgreSQL reads it from Secret `blockone-db`; the app builds `BLOCKONE_WEB_DATABASE_URL` from the same key with Kubernetes' `$(VAR)` substitution. The variable is named `BLOCKONE_WEB_DB_PASSWORD` on purpose: the worker strips every `BLOCKONE_WEB_*` variable before starting the engine's child processes, so they never see it.
 - **Two sign-in checks.** Cloudflare Access lets only the two allowed emails through (one-time PIN). The app (`BLOCKONE_WEB_AUTH_MODE=cloudflare`) then verifies the `Cf-Access-Jwt-Assertion` token against the team's signing keys and the application's AUD tag, and checks the email against `BLOCKONE_WEB_ALLOWED_EMAILS`. Someone reaching the Service from inside the cluster without a valid token gets 401.
+- **Admin rights.** `BLOCKONE_WEB_ADMIN_EMAILS` in `blockone-settings` (shared by production and staging) names the admin. It grants no sign-in by itself: the address must also be in the Access policy and in `BLOCKONE_WEB_ALLOWED_EMAILS`.
 
 ### Why an initContainer for migrations, not a Job
 

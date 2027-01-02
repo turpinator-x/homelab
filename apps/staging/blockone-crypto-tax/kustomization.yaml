@@ -22,6 +22,10 @@ resources:
   # listed with the scale-to-zero patch, then unlisted again.
   # - migrate-downgrade.yaml
 configMapGenerator:
+  - name: blockone-settings
+    behavior: merge
+    literals:
+      - BLOCKONE_WEB_CF_SUB_ALIASES=d8e0676a-9da4-5b36-be1c-ef202e316bf1:e5e7b608-744d-5411-9d23-c6e6c18f9f8c
   - name: blockproof-holding
     files:
       - holding-page/nginx.conf
@@ -35,7 +39,7 @@ configMapGenerator:
 #         value: 0
 images:
   # Built by turpinator-x/blockone-crypto-tax's image workflow (linux/amd64 + linux/arm64).
-  # Built from the app repo's main 249d19a: Merge pull request #254 from turpinator-x/feat/exchange-connectors-more
+  # Built from the app repo's main 1eb3d15: feat(auth): opt-in Cloudflare sub aliases
   - name: ghcr.io/turpinator-x/blockone-crypto-tax
-    newTag: sha-249d19a53315b7b17ba176cf295598be24b43143
-    digest: sha256:b7c8e548fd870e0b1fe3253f269c72f09e1fcbabaacec76974f02c35b7efbf39
+    newTag: sha-1eb3d15091ec193c19b92184a51f43db9dee1c40
+    digest: sha256:25560b8985edba1c4be04e990e7dbeb58c230ec8faf2255f9e530115859e216c
